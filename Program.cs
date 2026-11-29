@@ -68,7 +68,7 @@ class Player {
 
 class Enemy {
 	public void EnemyTaunt() {
-		WriteLine("GIMME ALL YOUR MONEY!!!");
+		WriteLine( name + " approaches you!");
 	}
 
 	public void Confrontation(Player player) {
@@ -81,9 +81,8 @@ class Enemy {
 		if(Response == "A" || Response == "a") {
 
 			// Note: I am considering using inheritence for different types of enemies, 
+			//update 11/28/26 added inheritence -JP
 			// but would have to refresh my memory on how to do it. -JP 11/16/26 
-
-			if(Response == "A" || Response == "a") {
 
 				//maybe roll a random number for damage, and subtract from the player's health?
 				// I think this does the two things you mentioned. JP 11/16/26
@@ -91,16 +90,18 @@ class Enemy {
 				Random rng = new Random();
 				// Random num for damage |
 				//                       V
-				int damage = rng.Next(5, 16);
-				WriteLine("The enemy attacks you for " + damage + " damage!");
-				// Damage is subtracted from player health.
-				//             |
-				//             V
-
-				player.health -= damage;
-				WriteLine("Your remaining health: " + player.health);
-
-
+				int damage = rng.Next(10, 18);
+				TakeDamage(damage);
+				WriteLine("You hit" + name + " for" + damage + " damage!");
+				WriteLine("Enemy health remaining: " + health);
+				
+			if (health <= 0)
+				{
+					WriteLine(name + " has been defeated!");
+				}
+			else
+			{
+				int enemyDamage = rng.Next(attackStr
 			} else if(Response == "B" || Response == "b") {
 				player.score -= 50; //player loses score (gold) for bribing enemy
 				WriteLine("He took literally everything you had... but you lived");
@@ -111,21 +112,66 @@ class Enemy {
 
 
 			} else {
-				WriteLine("You froze! The perpetrator kidnapped you!");
+				WriteLine("Invalid response. Choose A, B or R.");
 			}
-		}
+	}
+
+	public void TakeDamage(int damage)
+	{
+		health -= damage;
 	}
 
 
-
+	public string name {get; set; }
 	public int health { get; set; }
-
 	public int attackStrength { get; set; }
-
-	private int _health;
-	private int _attackStrength;
+	public int speed {get; set; }
+	public int luck {get; set; }
+	public int defense {get; set; }
+	
 }
 // End of my tiny addition JP 
+
+class OldGrumpyHermit : Enemy
+{
+	public OldGrumpyHermit()
+	{
+		name = "Old Grumpy Hermit";
+		health = 60;
+		attackStrength = 50;
+		speed = 10;
+		luck = 100;
+		defense = 40;
+	}
+	
+}
+
+class Giant : Enemy
+{
+	public Giant()
+	{
+		name = "The Giant";
+		health = 100;
+		attackStrength = 5;
+		speed = 50;
+		luck = 10;
+		defense = 50;
+	}
+	
+}
+
+class Chicken : Enemy
+{
+	public Chicken()
+	{
+		name = "The Chicken";
+		health = 5;
+		attackStrength = 100;
+		speed = 100;
+		luck = 75;
+		defense = 95;
+	}
+}
 
 
 
