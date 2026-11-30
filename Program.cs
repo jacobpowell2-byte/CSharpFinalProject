@@ -90,9 +90,9 @@ class Enemy {
 				Random rng = new Random();
 				// Random num for damage |
 				//                       V
-				int damage = rng.Next(10, 18);
+				int damage = rng.Next(7, 14);
 				TakeDamage(damage);
-				WriteLine("You hit" + name + " for" + damage + " damage!");
+				WriteLine("You hit " + name + " for " + damage + " damage!");
 				WriteLine("Enemy health remaining: " + health);
 				
 			if (health <= 0)
@@ -101,8 +101,13 @@ class Enemy {
 				}
 			else
 			{
-				int enemyDamage = rng.Next(attackStr
-			} else if(Response == "B" || Response == "b") {
+				int enemyDamage = rng.Next(attackStrength - 2, attackStrength + 3);
+				WriteLine(name + " attacks you for " + enemyDamage + " damage!");
+				player.health -= enemyDamage;
+				WriteLine("Your remaining health: " + player.health);
+			} 
+		}
+			else if(Response == "B" || Response == "b") {
 				player.score -= 50; //player loses score (gold) for bribing enemy
 				WriteLine("He took literally everything you had... but you lived");
 
@@ -138,7 +143,7 @@ class OldGrumpyHermit : Enemy
 	{
 		name = "Old Grumpy Hermit";
 		health = 60;
-		attackStrength = 50;
+		attackStrength = 10;
 		speed = 10;
 		luck = 100;
 		defense = 40;
@@ -166,7 +171,7 @@ class Chicken : Enemy
 	{
 		name = "The Chicken";
 		health = 5;
-		attackStrength = 100;
+		attackStrength = 17;
 		speed = 100;
 		luck = 75;
 		defense = 95;
