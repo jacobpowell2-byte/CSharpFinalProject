@@ -66,117 +66,252 @@ class Player {
 	public HashSet<string> inventory = new HashSet<string>(); //inventory for storing items?
 }
 
-class Enemy {
-	public void EnemyTaunt() {
-		WriteLine( name + " approaches you!");
-	}
+class Enemy // There are now 3 Enemies, and 3 different options you can pick when confronted by them!!! -JP 11/30/26
+{
+    public void EnemyTaunt()
+    {
+        WriteLine(name + " approaches you!");
+    }
+    // Removed unused generic attack method 11/29/26 -JP 
+    public void Confrontation(Player player)
+    {
+        EnemyTaunt();
+        WriteLine("What is your action? R for run, A for attack, B for bribe >>");
+        string Response = ReadLine();
 
-	public void Confrontation(Player player) {
-		EnemyTaunt();
-		WriteLine("What is your action? R for run, A for attack, B for bribe >>");
-		string Response = ReadLine();
+        // Placeholder response actions... 
 
-		// Placeholder response actions... 
+        if (Response == "A" || Response == "a")
+        {
 
-		if(Response == "A" || Response == "a") {
+            // Note: I am considering using inheritence for different types of enemies, 
+            //update 11/28/26 added inheritence -JP
+            // but would have to refresh my memory on how to do it. -JP 11/16/26 
 
-			// Note: I am considering using inheritence for different types of enemies, 
-			//update 11/28/26 added inheritence -JP
-			// but would have to refresh my memory on how to do it. -JP 11/16/26 
+            //maybe roll a random number for damage, and subtract from the player's health?
+            // I think this does the two things you mentioned. JP 11/16/26
 
-				//maybe roll a random number for damage, and subtract from the player's health?
-				// I think this does the two things you mentioned. JP 11/16/26
+            Random rng = new Random();
+            // Random num for damage |
+            //                       V
+            int damage = rng.Next(7, 14);
+            TakeDamage(damage);
+            WriteLine("You hit " + name + " for " + damage + " damage!");
+            WriteLine("Enemy health remaining: " + health);
 
-				Random rng = new Random();
-				// Random num for damage |
-				//                       V
-				int damage = rng.Next(7, 14);
-				TakeDamage(damage);
-				WriteLine("You hit " + name + " for " + damage + " damage!");
-				WriteLine("Enemy health remaining: " + health);
-				
-			if (health <= 0)
-				{
-					WriteLine(name + " has been defeated!");
-				}
-			else
-			{
-				int enemyDamage = rng.Next(attackStrength - 2, attackStrength + 3);
-				WriteLine(name + " attacks you for " + enemyDamage + " damage!");
-				player.health -= enemyDamage;
-				WriteLine("Your remaining health: " + player.health);
-			} 
-		}
-			else if(Response == "B" || Response == "b") {
-				player.score -= 50; //player loses score (gold) for bribing enemy
-				WriteLine("He took literally everything you had... but you lived");
+            if (health <= 0)
+            {
+                WriteLine(name + " has been defeated!");
+            }
+            else
+            {
+                if (name == "The Chicken")
+                {
+                    ((Chicken)this).ChickenAttack(player);
+                }
+
+                else if (name == "The Giant")
+                {
+                    ((Giant)this).GiantAttack(player);
+                }
+                else if (name == "Old Grumpy Hermit")
+                {
+                    ((OldGrumpyHermit)this).HermitAttack(player);
+                }
+            }
+        }
+        else if (Response == "B" || Response == "b")
+        {
+
+            if (name == "The Chicken")
+            {
+                WriteLine("The Chicken pecks at your gold and squawks angrily!"); 
+                Write("..... P.S. It doesn't understand English stupid!");
+            }
+            else if (name == "The Giant")
+            {
+                if (player.gold >= 52 && player.gold < 75)
+                {
+                    player.gold = 0;
+                    WriteLine("The Giant shakes all the gold out of your pocket and grins!");
+                }
+
+                else if (player.gold >= 75)
+                {
+                    player.gold -= 75;
+                    WriteLine("The Giant shakes 75 gold off you and grins greedily!");
+                }
+                else
+                {
+                    player.health /= 2;
+                    WriteLine("The Giant looks at your pathetic offering...");
+                    WriteLine(" And drops you forcefully! You lost half your health!");
+                }
+            }
+
+            else if (name == "Old Grumpy Hermit")
+            {
+                if (player.gold >= 9)
+                {
+                    player.gold -= 9;
+                    WriteLine("The old man takes 9 gold from you.");
+                    WriteLine("Leave me alone now.");
+                }
+                else
+                {
+                    WriteLine("The old man squints at your pathetic offering.");
+                    WriteLine("Eh whatever. Just leave me alone.");
+                }
+            }
+
+        }
+        else if (Response == "R" || Response == "r")
+        {
+            // A couple thoughts about the R response. First, I need to add the functionality of actually escaping 
+            // to a different room, but that will require some more configuring. For tonight i'm happy with al the progress so far :) -JP 11/30/26 
+            Random rng = new Random();
+            int escapeChance = rng.Next(1, 101);
+
+            if (name == "The Giant")
+            {
+                if (escapeChance <= 50)
+                {
+                    WriteLine("You successfully escape from the Giant!");
+                }
+
+                else
+                {
+                    WriteLine("The Giant catches you!");
+                    ((Giant)this).GiantAttack(player);
+                }
+            }
+
+            else if (name == "Old Grumpy Hermit")
+            {
+                if (escapeChance <= 90)
+                {
+                    WriteLine("You successfully escape from the old man!... He's 99 years old");
+                }
+                else
+                {
+                    WriteLine("The old man catches you with his cane!");
+                    ((OldGrumpyHermit)this).HermitAttack(player);
+                }
+            }
+            else if (name == "The Chicken")
+            {
+                WriteLine("Error 404: Running from chicken not courageous");
+                WriteLine("The Chicken freaked out and spewed fire everywhere from his beak");
+                WriteLine("Yeah chiken is ded... Definitely ded!!!");
+                player.health -= 1;
+                WriteLine("Well, you smell burnt and your hair feels weird...");
+                WriteLine("But you got away! (-1 HP)");
+                WriteLine("Unless you had 1 hp, then ur ded too HEHE!");
+            }
+        }
 
 
-			} else if(Response == "R" || Response == "r") {
-				WriteLine("Somehow you escaped...");
 
+        else
 
-			} else {
-				WriteLine("Invalid response. Choose A, B or R.");
-			}
-	}
+        {
+            WriteLine("Invalid response. Choose A, B or R.");
+        }
+    }
 
 	public void TakeDamage(int damage)
-	{
-		health -= damage;
-	}
+{
+    health -= damage;
+}
 
 
-	public string name {get; set; }
-	public int health { get; set; }
-	public int attackStrength { get; set; }
-	public int speed {get; set; }
-	public int luck {get; set; }
-	public int defense {get; set; }
+public string name { get; set; }
+public int health { get; set; }
+public int attackStrength { get; set; }
+public int speed { get; set; }
+public int luck { get; set; }
+public int defense { get; set; }
 	
 }
 // End of my tiny addition JP 
 
 class OldGrumpyHermit : Enemy
 {
-	public OldGrumpyHermit()
-	{
-		name = "Old Grumpy Hermit";
-		health = 60;
-		attackStrength = 10;
-		speed = 10;
-		luck = 100;
-		defense = 40;
-	}
-	
+    public OldGrumpyHermit() // Enemy Character 1: Old Grumpy Hermit. He has medium attack, medium health and slow speed. 
+    {
+        name = "Old Grumpy Hermit";
+        health = 60;
+        attackStrength = 10;
+        speed = 10;
+        luck = 100;
+        defense = 40;
+    }
+
+    public void HermitAttack(Player player)
+    {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Old Grumpy Hermit Whacked you with his cane!");
+        WriteLine("You received " + damage + " damage!");
+        WriteLine("Your remaining health: " + player.health);
+    }
+
 }
 
 class Giant : Enemy
 {
-	public Giant()
-	{
-		name = "The Giant";
-		health = 100;
-		attackStrength = 5;
-		speed = 50;
-		luck = 10;
-		defense = 50;
-	}
-	
+    public Giant() // Enemy Character 2: Giant. He Has High health, nearly pointless attack lol, and medium speed. 
+    {
+        name = "The Giant";
+        health = 100;
+        attackStrength = 5;
+        speed = 50;
+        luck = 10;
+        defense = 50;
+    }
+
+    public void GiantAttack(Player player)
+    {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Giant slapped you with his enormous hand!");
+        WriteLine("You only received " + damage + " damage?!?!");
+        WriteLine("Your remaining health: " + player.health);
+    }
+
 }
 
 class Chicken : Enemy
 {
-	public Chicken()
-	{
-		name = "The Chicken";
-		health = 5;
-		attackStrength = 17;
-		speed = 100;
-		luck = 75;
-		defense = 95;
-	}
+    public Chicken() // Enemy Character 3: Chicken. He has nearly non existent health, Fire breathing one shot capable damage, and extreme speed. 
+    {
+        name = "The Chicken";
+        health = 5;
+        attackStrength = 16;
+        speed = 100;
+        luck = 75;
+        defense = 95;
+    }
+
+    public void ChickenAttack(Player player)
+    {
+        Random rng = new Random();
+        int damage = rng.Next(attackStrength - 2, attackStrength + 3);
+
+        player.health -= damage;
+
+        WriteLine("The Chicken belched fire from its beak!");
+        WriteLine("You received " + damage + " damage!");
+        WriteLine("Your remaining health: " + player.health);
+    }
 }
+
 
 
 
